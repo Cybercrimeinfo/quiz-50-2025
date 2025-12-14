@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>De Wekelijkse Digitale Weerbaarheid Quiz — Week 50-2025</title>
+  <style>
+    :root { --maxw: 960px; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, "Apple Color Emoji", "Segoe UI Emoji"; line-height: 1.5; margin: 0; background: #0b1220; color: #e8eef8; }
+    a { color: inherit; }
+    .wrap { max-width: var(--maxw); margin: 0 auto; padding: 24px; }
+    header { padding: 16px 0 8px; }
+    h1 { font-size: clamp(1.4rem, 2.5vw, 2rem); margin: 0 0 4px; }
+    .sub { opacity: .8; font-size: .95rem; margin-bottom: 16px; }
+    .card { background: #121a2b; border: 1px solid #29324a; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+    .card .in { padding: 20px; }
+    .actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+    button { cursor: pointer; border: 0; padding: 10px 16px; border-radius: 12px; font-weight: 600; }
+    .btn-primary { background: #3a86ff; color: white; }
+    .btn-secondary { background: #2a334a; color: #e8eef8; }
+    .btn-danger { background: #ef476f; color: white; }
+    .muted { opacity: .75; }
+
+    .q { padding: 18px; border: 1px solid #233153; border-radius: 12px; margin-bottom: 16px; background: #0f1526; }
+    .q h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    .q .meta { font-size: .85rem; opacity: .8; margin-bottom: 8px; }
+    .options { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    label.opt { display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: start; padding: 10px; border-radius: 10px; border: 1px solid #223153; background: #0c1222; }
+    input[type="radio"] { transform: translateY(2px); }
+    .result { margin-top: 20px; padding: 16px; border-radius: 12px; border: 1px solid #2a3b66; background: #0c1426; }
+    .stat { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-top: 8px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .8rem; font-weight: 700; }
+    .ok { background: #144d2a; color: #a6f4c5; }
+    .ko { background: #5b1d2b; color: #fec5d0; }
+    .warn { background: #42340b; color: #ffe5a1; }
+    .perq { border-top: 1px dashed #2d3d64; padding-top: 12px; margin-top: 12px; }
+    .perq h4 { margin: 0 0 6px; font-size: .95rem; }
+    .key { opacity: .9; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    footer { margin: 32px 0; opacity: .7; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>De Wekelijkse Digitale Weerbaarheid Quiz: Week 50-2025</h1>
+      <div class="sub">Periode: 8 t/m 14 december 2025 · 20 meerkeuzevragen · bron: Journaals Cybercrimeinfo.</div>
+    </header>
+
+    <section class="card">
+      <div class="in">
+        <div id="quiz"></div>
+        <div class="actions">
+          <button id="submit" class="btn-primary">Inleveren en nakijken</button>
+          <button id="reset" class="btn-secondary">Opnieuw beginnen</button>
+          <span class="muted" id="progress"></span>
+        </div>
+        <div id="result" class="result" hidden></div>
+      </div>
+    </section>
+
+    <footer>
+      © Week 50-2025 Cybercrimeinfo quiz
+    </footer>
+  </div>
+
+  <script>
+    // ————————————————
+    //  Quiz data (Week 50-2025)
+    // ————————————————
+    const QUESTIONS = [
+      {
+        cat: "Ransomware & Malware",
+        q: "Welke geavanceerde technieken gebruikt Makop ransomware om beveiligingssoftware uit te schakelen voordat encryptie plaatsvindt?",
+        opts: { A: "Het stelen van kernprocessen (Kernel Process Theft)", B: "Het manipuleren van de Windows Defender Firewall", C: "Het gebruik van kwetsbare maar legitieme drivers (BYOVD-technieken)", D: "Het omzeilen van de Windows-gebruikersaccountcontrole (UAC)" },
+        a: "C"
+      },
+      {
+        cat: "Cyberoorlog & Geopolitiek",
+        q: "Welke Russische logistieke entiteit werd lamgelegd door een cyberaanval van de Oekraïense inlichtingendienst (HUR) en de hackersgroep BO Team, waarbij 700 servers en 165 terabyte aan data werden vernietigd?",
+        opts: { A: "Synergy University", B: "Gazprom Logistiek", C: "Eltrans+", D: "Orion Telecom" },
+        a: "C"
+      },
+      {
+        cat: "AI & Kwetsbaarheden",
+        q: "Wat is de verzamelnaam voor de cluster van meer dan dertig kwetsbaarheden die zijn ontdekt in AI-gedreven ontwikkelomgevingen zoals GitHub Copilot en Cursor?",
+        opts: { A: "PromptChain", B: "CodeExploit", C: "IDEsaster", D: "Copilot RCE" },
+        a: "C"
+      },
+      {
+        cat: "DDoS & Cyberaanvallen",
+        q: "Welke cybercriminele groepering eiste de verantwoordelijkheid op voor gecoördineerde DDoS-aanvallen op onder meer de KU Leuven, Stad Antwerpen en Proximus in België in december 2025?",
+        opts: { A: "Clop", B: "Lazarus Group", C: "NoName", D: "MORPHEUS" },
+        a: "C"
+      },
+      {
+        cat: "Infrastructuur & Aanvallen",
+        q: "Vanuit de infrastructuur van welk Duits hostingbedrijf werden grootschalige brute force-campagnes waargenomen tegen Palo Alto GlobalProtect VPN-portalen en SonicWall API-eindpunten?",
+        opts: { A: "Het Duitse hostingbedrijf T-Systems", B: "Het Duitse hostingbedrijf 3xK GmbH", C: "Het Duitse hostingbedrijf HostEurope", D: "Het Duitse hostingbedrijf Hetzner" },
+        a: "B"
+      },
+      {
+        cat: "Kwetsbaarheden (CVE)",
+        q: "Welke kwetsbaarheid werd door de MITRE Corporation uitgeroepen tot de gevaarlijkste van 2025?",
+        opts: { A: "SQL Injection", B: "Cross-Site Request Forgery (CSRF)", C: "Cross-site scripting (XSS)", D: "Denial of Service (DoS)" },
+        a: "C"
+      },
+      {
+        cat: "Supply Chain & Malware",
+        q: "Hoe verspreidden hackers infostealers via de Visual Studio Code Marketplace?",
+        opts: { A: "Via een kwetsbaarheid in het inlogmechanisme van Microsoft", B: "Door extensies te publiceren die zich voordeden als AI-assistenten of thema's, soms met verborgen malware in nep-PNG-bestanden", C: "Door het misbruiken van de npm OIDC-tokens", D: "Door een kwetsbaarheid in de VS Code-installer" },
+        a: "B"
+      },
+      {
+        cat: "Privacy & Overheid",
+        q: "Waarover uiten critici hun zorgen met betrekking tot de overdracht van het beheer van DigiD naar het Amerikaanse bedrijf Kyndryl?",
+        opts: { A: "Dat Kyndryl de dienstverlening technisch niet aankan", B: "De mogelijke toegang van de Amerikaanse overheid tot gegevens via de Cloud Act", C: "De hoge kosten die Kyndryl in rekening brengt bij de Nederlandse overheid", D: "De afhankelijkheid van verouderde Amerikaanse software" },
+        a: "B"
+      },
+      {
+        cat: "Ransomware & Cybercrime",
+        q: "Qilin ransomware, ook bekend als Agenda, gebruikt welk specifieke bedrijfsmodel om snel zijn aanvallen uit te breiden en affiliates te voorzien van tools?",
+        opts: { A: "Double Extortion as a Service", B: "Ransomware-as-a-Service (RaaS)", C: "Zero-Day Exploit Brokerage", D: "Supply Chain Compromise Network" },
+        a: "B"
+      },
+      {
+        cat: "Kwetsbaarheden & Statistieken",
+        q: "Hoeveel kwetsbare IP-adressen in Nederland werden geïdentificeerd met de kritieke React2Shell-kwetsbaarheid (CVE-2025-55182) in React Server Components?",
+        opts: { A: "77.000", B: "527", C: "41", D: "1.400" },
+        a: "B"
+      },
+      {
+        cat: "Geopolitiek & Sancties",
+        q: "Via welke landen slaagt Rusland erin geavanceerde CNC-machines te importeren voor de productie van straaljagers, ondanks westerse sancties?",
+        opts: { A: "Turkije en Iran", B: "Taiwan en Servië", C: "India en Brazilië", D: "China en Kazachstan" },
+        a: "B"
+      },
+      {
+        cat: "Cybercrime Tools",
+        q: "Wat is het primaire doel van de HFX v3.0 Exploitation Toolkit die op ondergrondse fora wordt verkocht?",
+        opts: { A: "Het uitvoeren van gerichte desinformatiecampagnes", B: "Het automatiseren van DDoS-aanvallen op vitale infrastructuur", C: "Het automatisch detecteren van kwetsbaarheden bij websitebezoekers en het installeren van malware via drive-by downloads", D: "Het genereren van valse crypto-transacties op de blockchain" },
+        a: "C"
+      },
+      {
+        cat: "Datalekken & Exploits",
+        q: "Door welke softwarekwetsbaarheid kregen de aanvallers van de Clop-groepering toegang tot facturen met patiënt- en leveranciersgegevens bij Barts Health NHS Trust?",
+        opts: { A: "Een lek in Windows Server", B: "Een kwetsbaarheid in Oracle E-business Suite", C: "De Log4J-kwetsbaarheid", D: "Een zero-day in hun EPD-systeem" },
+        a: "B"
+      },
+      {
+        cat: "Vitale Infrastructuur",
+        q: "Welk programma heeft de Britse Royal Navy gelanceerd om onderzeese internetkabels te beschermen tegen Russische dreigingen, waarbij autonome vaartuigen en AI worden ingezet?",
+        opts: { A: "North Sea Shield", B: "Operation Trident", C: "Atlantic Bastion", D: "Maritime Defense Grid" },
+        a: "C"
+      },
+      {
+        cat: "Wetgeving & Privacy",
+        q: "Welke wijziging aan online winkels pleiten Europese privacytoezichthouders van de EDPB voor, in het kader van dataminimalisatie?",
+        opts: { A: "Het verplicht stellen van twee-factor-authenticatie voor alle aankopen", B: "Het aanbieden van een 'gastmodus' voor aankopen zonder verplichte accountregistratie", C: "Het anonimiseren van alle factuurgegevens na 30 dagen", D: "Het verbieden van gepersonaliseerde advertenties na de aankoop" },
+        a: "B"
+      },
+      {
+        cat: "Spyware & Mobile Security",
+        q: "Wat is een kenmerk van de Predator-spyware van het bedrijf Intellexa?",
+        opts: { A: "De spyware richt zich alleen op Android-apparaten", B: "Het heeft sinds 2021 maar liefst vijftien zero-day kwetsbaarheden misbruikt om iOS- en Android-apparaten aan te vallen", C: "Het kan alleen worden geactiveerd via een fysieke verbinding", D: "Het is niet in staat om controle over de microfoon of camera te verkrijgen" },
+        a: "B"
+      },
+      {
+        cat: "Fraude & Oplichting",
+        q: "Wat was de fraudeleuze methode die werd gebruikt om Amazon voor 260.000 euro op te lichten via een logistieke dienstverlener?",
+        opts: { A: "Het omleiden van de PostNL-terminal naar een valse bankrekening", B: "Het manipuleren van het logistieke systeem door een terminal te klonen en retourzendingen te simuleren", C: "Het onderscheppen van Amazon-bestellingen via e-mailhacking", D: "Het gebruik van gestolen creditcards om digitale Amazon-tegoeden aan te schaffen" },
+        a: "B"
+      },
+      {
+        cat: "Malware & Blockchain",
+        q: "Welke malware, die Linux-systemen infecteert via de React2Shell-kwetsbaarheid, maakt gebruik van Ethereum smart contracts voor command-and-control (C2) communicatie?",
+        opts: { A: "MetaRAT", B: "EtherRAT", C: "GhostPenguin", D: "ValleyRAT" },
+        a: "B"
+      },
+      {
+        cat: "Darkweb & Opsec",
+        q: "Welke onbedoelde technische fout onthulde onlangs de IP-adressen van diverse darknet markten, waaronder Orange Market, Changa Store en Omerta Market?",
+        opts: { A: "Een DDoS-aanval door rivalen", B: "Een misconfiguratie waardoor de adressen naar het clearnet (reguliere internet) lekten", C: "Het gebruik van verouderde Tor-nodes", D: "Een datalek via een gecompromitteerde Telegram-bot" },
+        a: "B"
+      },
+      {
+        cat: "Privacy & Grensbewaking",
+        q: "Welke van de volgende gegevensitems willen de Amerikaanse Customs and Border Protection (CBP) verplicht stellen voor buitenlandse toeristen bij de aanvraag van een ESTA-reisvergunning, naast biometrische data en e-mailadressen van de afgelopen tien jaar?",
+        opts: { A: "Een recente creditcardafschrift", B: "Socialemediaprofielen van de afgelopen vijf jaar", C: "De browsergeschiedenis van de afgelopen zes maanden", D: "Een overzicht van alle apps op de smartphone" },
+        a: "B"
+      }
+    ];
+
+    // ————————————————
+    //  Render quiz
+    // ————————————————
+    const $quiz = document.getElementById('quiz');
+    const $progress = document.getElementById('progress');
+    const $result = document.getElementById('result');
+    const $submit = document.getElementById('submit');
+    const $reset = document.getElementById('reset');
+
+    function render() {
+      $quiz.innerHTML = '';
+      QUESTIONS.forEach((it, idx) => {
+        const qId = `q${idx+1}`;
+        const wrap = document.createElement('div');
+        wrap.className = 'q';
+        wrap.innerHTML = `
+          <div class="meta">Categorie: <strong>${it.cat}</strong> · Vraag ${idx+1} van ${QUESTIONS.length}</div>
+          <h3>${it.q}</h3>
+          <div class="options">
+            ${Object.entries(it.opts).map(([key, val]) => `
+              <label class="opt" for="${qId}${key}">
+                <input type="radio" id="${qId}${key}" name="${qId}" value="${key}" />
+                <span><strong>${key})</strong> ${val}</span>
+              </label>
+            `).join('')}
+          </div>
+        `;
+        $quiz.appendChild(wrap);
+      });
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const answered = [...document.querySelectorAll('.q')].filter(q => q.querySelector('input[type=radio]:checked')).length;
+      $progress.textContent = `${answered}/${QUESTIONS.length} beantwoord`;
+    }
+
+    function firstUnanswered() {
+      for (let i=0;i<QUESTIONS.length;i++) {
+        const qId = `q${i+1}`;
+        if (!document.querySelector(`input[name=${CSS.escape(qId)}]:checked`)) return i;
+      }
+      return -1;
+    }
+
+    function disableAll() {
+      document.querySelectorAll('input[type=radio]').forEach(el => el.disabled = true);
+      $submit.disabled = true;
+    }
+
+    function enableAll() {
+      document.querySelectorAll('input[type=radio]').forEach(el => el.disabled = false);
+      $submit.disabled = false;
+      $result.hidden = true;
+    }
+
+    function resetAll() {
+      document.querySelectorAll('input[type=radio]:checked').forEach(el => el.checked = false);
+      document.querySelectorAll('.perq').forEach(el => el.remove());
+      enableAll();
+      updateProgress();
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    function grade() {
+      let score = 0;
+      // clear previous per-question feedback
+      document.querySelectorAll('.perq').forEach(el => el.remove());
+
+      QUESTIONS.forEach((it, idx) => {
+        const qId = `q${idx+1}`;
+        const chosen = document.querySelector(`input[name=${CSS.escape(qId)}]:checked`);
+        const correctLetter = it.a;
+        const correctText = it.opts[correctLetter];
+        const host = $quiz.children[idx];
+
+        const box = document.createElement('div');
+        box.className = 'perq';
+        if (chosen && chosen.value === correctLetter) {
+          score++;
+          box.innerHTML = `<div class="badge ok">✓ Goed</div> <span class="muted">Juiste optie: <span class="key">${correctLetter}) ${correctText}</span></span>`;
+        } else {
+          const user = chosen ? `${chosen.value}) ${it.opts[chosen.value]}` : '—';
+          box.innerHTML = `<div class="badge ko">✗ Fout</div> <span class="muted">Jouw keuze: <span class="key">${user}</span></span><br><span>Juiste antwoord: <span class="key">${correctLetter}) ${correctText}</span></span>`;
+        }
+        host.appendChild(box);
+      });
+
+      const pct = Math.round((score / QUESTIONS.length) * 100);
+      $result.hidden = false;
+      $result.innerHTML = `
+        <strong>Score</strong><br>
+        Je scoorde <strong>${score}</strong> van de <strong>${QUESTIONS.length}</strong> vragen (<strong>${pct}%</strong>).
+        <div class="stat">
+          <div><span class="badge ${pct>=80? 'ok': pct>=60? 'warn' : 'ko'}">${pct}%</span> Behaalde percentage</div>
+          <div><span class="badge">${new Date().toLocaleDateString('nl-NL')}</span> Ingevuld op</div>
+        </div>
+      `;
+    }
+
+    // Wire up
+    render();
+    document.addEventListener('change', (e) => {
+      if (e.target.matches('input[type=radio]')) updateProgress();
+    });
+
+    $submit.addEventListener('click', () => {
+      const i = firstUnanswered();
+      if (i !== -1) {
+        document.querySelectorAll('.q')[i].scrollIntoView({behavior:'smooth', block:'center'});
+        $result.hidden = false;
+        $result.innerHTML = '<span class="badge warn">Let op</span> Je hebt nog niet alle vragen beantwoord.';
+        return;
+      }
+      grade();
+      disableAll();
+      $result.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+
+    $reset.addEventListener('click', resetAll);
+  </script>
+</body>
+</html>
